@@ -1460,7 +1460,6 @@ body.cc .pcard,body.cc #faq summary,body.cc .ob-scene{cursor:none}
       if (!calm) document.querySelectorAll('.mn a,.links a').forEach(el => { const t = el.textContent; el.addEventListener('pointerenter', () => { let n = 0; clearInterval(el._i); el._i = setInterval(() => { el.textContent = [...t].map((c, i) => i < n ? c : 'ABCDEFGHJKLMNPRSTUWXYZ#%&'[Math.random() * 25 | 0]).join(''); if (++n > t.length) { clearInterval(el._i); el.textContent = t } }, 38) }) });
       const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target) } }), { threshold: .2 });
       /* project details, contact form, local time */
-      const EMAIL = 'your@email.com'; // TODO: put your real email here
       const LINKS = { codex: 'https://aradhykushwaha633-ops.github.io/Cx/', cosmosis: 'https://aradhy-13.github.io/Team-Cosmosis/', plutonium: '' /* TODO: paste the Plutonium website link between the quotes */ };
       const PROJ = [{ t: 'CodeX', d: 'The CodeX website, built and published as a live site.', g: ['Website', 'Frontend'], u: LINKS.codex }, { t: 'Cosmosis', d: 'An Indian space website, built with Team Astro3D.', g: ['Space', 'Team project'], u: LINKS.cosmosis }, { t: 'Plutonium AI', d: 'An AI assistant from Obsidian. This project is still in progress.', g: ['AI', 'Obsidian', 'In progress'], u: LINKS.plutonium }, { t: 'Obsidian', d: 'The PLUTONIUM landing page, by OBSIDIAN.', g: ['Landing page', 'Interface'], u: 'obsidian.html' }, { t: 'Clock', d: 'A Material You new tab clock with colour themes.', g: ['Web app'], u: 'https://aradhykushwaha633-ops.github.io/Clock/' }, { t: 'Client project', d: 'Work for a client. Details will be added soon.', g: ['Client', 'In progress'], u: '' }];
       const dlg = $('#dlg'), esc = x => x.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -1481,10 +1480,20 @@ body.cc .pcard,body.cc #faq summary,body.cc .ob-scene{cursor:none}
         open(`<small class="eb">Not available</small><h3 id="dt">NO ${esc(n.toUpperCase())} HERE</h3><p>I don\u2019t use ${esc(n)}, so there is no profile to visit. You can reach me on GitHub, Instagram or by email instead.</p><div class="row2"><button class="btn pri" data-m>Email me</button><button class="btn" data-x>Got it</button></div>`);
         dlg.querySelector('[data-m]').onclick = () => { dlg.close(); showForm() }
       }));
+      const MAIL_SCRIPT = 'https://script.google.com/macros/s/AKfycbwalQqi8JctvAjVS-lG3zzTXqceVtbluDIEubtdJSwV1Qy1jMsdzGDyMzk-JBTcKcJN/exec';
+      dlg.addEventListener('keydown', e => e.stopPropagation()); /* typing must not trigger page shortcuts */
       function showForm() {
-        open(`<h3 id="dt">SAY HELLO</h3><form id="cf"><label for="fn">Name</label><input id="fn" required autocomplete="name"><label for="fe">Your email</label><input id="fe" type="email" required autocomplete="email"><label for="fm">Message</label><textarea id="fm" rows="4" required></textarea><div class="row2"><button class="btn pri" type="submit">Send</button><button class="btn" type="button" id="cp">Copy email</button><button class="btn" type="button" data-x>Cancel</button></div></form>`);
-        $('#cp').onclick = async () => { try { await navigator.clipboard.writeText(EMAIL); $('#cp').textContent = 'Copied!' } catch { $('#cp').textContent = EMAIL } };
-        $('#cf').onsubmit = e => { e.preventDefault(); location.href = `mailto:${EMAIL}?subject=${encodeURIComponent('Portfolio message from ' + $('#fn').value)}&body=${encodeURIComponent($('#fm').value + '\n\n' + $('#fe').value)}`; dlg.close() }
+        open(`<h3 id="dt">SAY HELLO</h3><form id="cf"><label for="fn">Name</label><input id="fn" name="name" required maxlength="80" autocomplete="name"><label for="fe">Your email</label><input id="fe" name="email" type="email" required maxlength="120" autocomplete="email"><label for="fm">Message</label><textarea id="fm" name="message" rows="4" required maxlength="3000"></textarea><input name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px"><p id="fs" role="status"></p><div class="row2"><button class="btn pri" type="submit">Send</button><button class="btn" type="button" data-x>Close</button></div></form>`);
+        const form = $('#cf'), status = $('#fs'), send = form.querySelector('[type=submit]');
+        form.onsubmit = async e => {
+          e.preventDefault(); send.disabled = true; status.textContent = 'Sending…';
+          try {
+            const res = await fetch(MAIL_SCRIPT, { method: 'POST', body: new URLSearchParams(new FormData(form)) });
+            if (!(await res.json()).ok) throw new Error();
+            form.reset(); status.textContent = 'Message sent. Thank you!';
+          } catch { status.textContent = 'The message did not send. Please try again.'; }
+          send.disabled = false;
+        };
       }
       document.addEventListener('click', e => { const pa = e.target.closest('.proj a'); if (pa) { e.preventDefault(); showProj(['p1', 'p2', 'p3', 'p4', 'p5', 'p6'].findIndex(c => pa.closest('.proj').classList.contains(c))); return } if (e.target.closest('[data-form]')) { e.preventDefault(); showForm() } });
       dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close() });
