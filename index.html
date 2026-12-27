@@ -1480,19 +1480,15 @@ body.cc .pcard,body.cc #faq summary,body.cc .ob-scene{cursor:none}
         open(`<small class="eb">Not available</small><h3 id="dt">NO ${esc(n.toUpperCase())} HERE</h3><p>I don\u2019t use ${esc(n)}, so there is no profile to visit. You can reach me on GitHub, Instagram or by email instead.</p><div class="row2"><button class="btn pri" data-m>Email me</button><button class="btn" data-x>Got it</button></div>`);
         dlg.querySelector('[data-m]').onclick = () => { dlg.close(); showForm() }
       }));
-      const MAIL_SCRIPT = 'https://script.google.com/macros/s/AKfycbwalQqi8JctvAjVS-lG3zzTXqceVtbluDIEubtdJSwV1Qy1jMsdzGDyMzk-JBTcKcJN/exec';
+      const MAIL_SCRIPT = 'https://script.google.com/macros/s/AKfycbyDVus16s0P_6LsJ0lBGSM-Oh7Z6jXkP8FgpFlwVWY3M7gsdd3DBSQes0plVi761hsI/exec';
       dlg.addEventListener('keydown', e => e.stopPropagation()); /* typing must not trigger page shortcuts */
       function showForm() {
         open(`<h3 id="dt">SAY HELLO</h3><form id="cf"><label for="fn">Name</label><input id="fn" name="name" required maxlength="80" autocomplete="name"><label for="fe">Your email</label><input id="fe" name="email" type="email" required maxlength="120" autocomplete="email"><label for="fm">Message</label><textarea id="fm" name="message" rows="4" required maxlength="3000"></textarea><input name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px"><p id="fs" role="status"></p><div class="row2"><button class="btn pri" type="submit">Send</button><button class="btn" type="button" data-x>Close</button></div></form>`);
-        const form = $('#cf'), status = $('#fs'), send = form.querySelector('[type=submit]');
-        form.onsubmit = async e => {
-          e.preventDefault(); send.disabled = true; status.textContent = 'Sending…';
-          try {
-            const res = await fetch(MAIL_SCRIPT, { method: 'POST', body: new URLSearchParams(new FormData(form)) });
-            if (!(await res.json()).ok) throw new Error();
-            form.reset(); status.textContent = 'Message sent. Thank you!';
-          } catch { status.textContent = 'The message did not send. Please try again.'; }
-          send.disabled = false;
+        const form = $('#cf'), status = $('#fs');
+        form.onsubmit = e => {
+          e.preventDefault();
+          if (MAIL_SCRIPT) fetch(MAIL_SCRIPT, { method: 'POST', mode: 'no-cors', body: new URLSearchParams(new FormData(form)) }).catch(() => {});
+    form.reset(); status.textContent = 'Thanks for your message!';
         };
       }
       document.addEventListener('click', e => { const pa = e.target.closest('.proj a'); if (pa) { e.preventDefault(); showProj(['p1', 'p2', 'p3', 'p4', 'p5', 'p6'].findIndex(c => pa.closest('.proj').classList.contains(c))); return } if (e.target.closest('[data-form]')) { e.preventDefault(); showForm() } });
